@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced 3DS Friends List - Homebrew</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="ds-container">
+        <!-- Top Screen -->
+        <div class="top-screen">
+            <div class="top-screen-content">
+                <header class="top-header">
+                    <div class="header-left">
+                        <i class="fas fa-users"></i>
+                        <span>Enhanced Friends</span>
+                    </div>
+                    <div class="header-right">
+                        <div class="connection-status online" id="connectionStatus">
+                            <i class="fas fa-wifi"></i>
+                            <span>Online</span>
+                        </div>
+                        <div class="time" id="currentTime">12:34</div>
+                    </div>
+                </header>
+
+                <div class="friend-detail-view" id="friendDetailView">
+                    <div class="no-selection">
+                        <i class="fas fa-user-friends"></i>
+                        <h3>Select a friend to view details</h3>
+                        <p>Touch a friend from the list below to see their profile</p>
+                    </div>
+                    
+                    <div class="friend-profile" id="friendProfile" style="display: none;">
+                        <div class="profile-header">
+                            <div class="profile-avatar" id="profileAvatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="profile-info">
+                                <h2 id="profileName">Friend Name</h2>
+                                <p class="status-message" id="profileStatus">Status message</p>
+                                <div class="online-indicator" id="profileOnline">
+                                    <i class="fas fa-circle"></i>
+                                    <span>Online</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="profile-tabs">
+                            <button class="tab-btn active" data-tab="activity">Activity</button>
+                            <button class="tab-btn" data-tab="games">Games</button>
+                            <button class="tab-btn" data-tab="messages">Messages</button>
+                        </div>
+                        
+                        <div class="tab-content">
+                            <div class="tab-panel active" id="activityTab">
+                                <div class="activity-item">
+                                    <i class="fas fa-gamepad"></i>
+                                    <div>
+                                        <p>Playing <strong id="currentGame">Mario Kart 7</strong></p>
+                                        <span class="time-ago">Started 2 hours ago</span>
+                                    </div>
+                                </div>
+                                <div class="recent-activity">
+                                    <h4>Recent Activity</h4>
+                                    <div class="activity-list" id="activityList">
+                                        <!-- Activity items will be populated here -->
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="tab-panel" id="gamesTab">
+                                <div class="games-grid" id="gamesGrid">
+                                    <!-- Games will be populated here -->
+                                </div>
+                            </div>
+                            
+                            <div class="tab-panel" id="messagesTab">
+                                <div class="message-history" id="messageHistory">
+                                    <!-- Messages will be populated here -->
+                                </div>
+                                <div class="message-input">
+                                    <input type="text" id="messageInput" placeholder="Type a message...">
+                                    <button id="sendMessage"><i class="fas fa-paper-plane"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Screen (Touch Screen) -->
+        <div class="bottom-screen">
+            <div class="bottom-screen-content">
+                <div class="bottom-header">
+                    <div class="tab-navigation">
+                        <button class="nav-btn active" data-view="friends">
+                            <i class="fas fa-users"></i>
+                            <span>Friends</span>
+                        </button>
+                        <button class="nav-btn" data-view="groups">
+                            <i class="fas fa-layer-group"></i>
+                            <span>Groups</span>
+                        </button>
+                        <button class="nav-btn" data-view="settings">
+                            <i class="fas fa-cog"></i>
+                            <span>Settings</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="view-container">
+                    <!-- Friends View -->
+                    <div class="view active" id="friendsView">
+                        <div class="search-bar">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="friendSearch" placeholder="Search friends...">
+                            <button class="add-friend-btn" id="addFriendBtn">
+                                <i class="fas fa-user-plus"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="friends-list" id="friendsList">
+                            <!-- Friends will be populated here -->
+                        </div>
+                    </div>
+
+                    <!-- Groups View -->
+                    <div class="view" id="groupsView">
+                        <div class="groups-header">
+                            <h3>Friend Groups</h3>
+                            <button class="create-group-btn" id="createGroupBtn">
+                                <i class="fas fa-plus"></i>
+                                Create Group
+                            </button>
+                        </div>
+                        <div class="groups-list" id="groupsList">
+                            <!-- Groups will be populated here -->
+                        </div>
+                    </div>
+
+                    <!-- Settings View -->
+                    <div class="view" id="settingsView">
+                        <div class="settings-list">
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <i class="fas fa-bell"></i>
+                                    <div>
+                                        <h4>Notifications</h4>
+                                        <p>Friend activity and messages</p>
+                                    </div>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="notifications" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <i class="fas fa-eye"></i>
+                                    <div>
+                                        <h4>Online Status</h4>
+                                        <p>Show when you're online</p>
+                                    </div>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="onlineStatus" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <i class="fas fa-gamepad"></i>
+                                    <div>
+                                        <h4>Game Activity</h4>
+                                        <p>Share what games you're playing</p>
+                                    </div>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="gameActivity" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            
+                            <div class="setting-item clickable" id="statusSetting">
+                                <div class="setting-info">
+                                    <i class="fas fa-comment"></i>
+                                    <div>
+                                        <h4>Status Message</h4>
+                                        <p id="currentStatusMessage">Ready to play!</p>
+                                    </div>
+                                </div>
+                                <i class="fas fa-chevron-right"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal" id="addFriendModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Friend</h3>
+                <button class="close-btn" data-modal="addFriendModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="input-group">
+                    <label>Friend Code</label>
+                    <input type="text" id="friendCodeInput" placeholder="0000-0000-0000" maxlength="14">
+                </div>
+                <div class="input-group">
+                    <label>Message (Optional)</label>
+                    <textarea id="friendRequestMessage" placeholder="Hi! Let's be friends!"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" data-modal="addFriendModal">Cancel</button>
+                <button class="btn-primary" id="sendFriendRequest">Send Request</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="statusModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Set Status Message</h3>
+                <button class="close-btn" data-modal="statusModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="input-group">
+                    <label>Status Message</label>
+                    <input type="text" id="statusInput" placeholder="What's on your mind?" maxlength="50">
+                    <small>Max 50 characters</small>
+                </div>
+                <div class="preset-statuses">
+                    <h4>Quick Status</h4>
+                    <div class="status-presets">
+                        <button class="preset-btn" data-status="Ready to play!">🎮 Ready to play!</button>
+                        <button class="preset-btn" data-status="Taking a break">☕ Taking a break</button>
+                        <button class="preset-btn" data-status="Looking for a game">🔍 Looking for a game</button>
+                        <button class="preset-btn" data-status="Busy">⏰ Busy</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" data-modal="statusModal">Cancel</button>
+                <button class="btn-primary" id="saveStatus">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="friends-data.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
