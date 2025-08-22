@@ -43,6 +43,22 @@ export class DatabaseStorage {
     return user;
   }
 
+  async getUserByEmail(email) {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user;
+  }
+
+  async createUser(userData) {
+    // Generate unique friend code
+    userData.friendCode = this.generateFriendCode();
+    
+    const [user] = await db
+      .insert(users)
+      .values(userData)
+      .returning();
+    return user;
+  }
+
   async updateUserStatus(userId, isOnline, statusMessage) {
     const updateData = { isOnline, updatedAt: new Date() };
     if (statusMessage) {

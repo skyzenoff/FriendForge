@@ -23,9 +23,10 @@ export const sessions = pgTable(
 // User storage table.
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  email: varchar("email").unique(),
-  firstName: varchar("first_name"),
-  lastName: varchar("last_name"),
+  email: varchar("email").unique().notNull(),
+  firstName: varchar("first_name").notNull(),
+  lastName: varchar("last_name").notNull(),
+  password: varchar("password").notNull(),
   profileImageUrl: varchar("profile_image_url"),
   friendCode: varchar("friend_code", { length: 12 }).unique().notNull(),
   statusMessage: varchar("status_message").default("Ready to play!"),

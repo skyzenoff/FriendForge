@@ -67,10 +67,15 @@ class Enhanced3DSFriends {
         friendsList.innerHTML = `
             <div style="text-align: center; color: #a0aec0; padding: 40px 20px;">
                 <i class="fas fa-user-lock" style="font-size: 32px; margin-bottom: 10px; opacity: 0.5;"></i>
-                <p>Please log in to access your friends list</p>
-                <button onclick="window.location.href='/api/login'" style="margin-top: 15px; background: #667eea; color: white; border: none; padding: 10px 20px; border-radius: 20px; cursor: pointer;">
-                    Log In
-                </button>
+                <p>Connectez-vous pour accéder à votre liste d'amis</p>
+                <div style="margin-top: 15px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                    <button onclick="window.location.href='login.html'" style="background: #667eea; color: white; border: none; padding: 10px 20px; border-radius: 20px; cursor: pointer;">
+                        Se connecter
+                    </button>
+                    <button onclick="window.location.href='register.html'" style="background: #68d391; color: white; border: none; padding: 10px 20px; border-radius: 20px; cursor: pointer;">
+                        S'inscrire
+                    </button>
+                </div>
             </div>
         `;
         
