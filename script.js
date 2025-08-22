@@ -1,27 +1,111 @@
 class Enhanced3DSFriends {
     constructor() {
-        this.friends = [...friendsData];
-        this.groups = [...groupsData];
+        this.friends = [];
+        this.groups = [];
         this.selectedFriend = null;
         this.currentView = 'friends';
         this.currentTab = 'activity';
         this.currentStatusMessage = "Ready to play!";
+        this.currentUser = null;
+        this.isAuthenticated = false;
         
         this.init();
     }
 
-    init() {
+    async init() {
         this.setupEventListeners();
         this.updateTime();
-        this.renderFriendsList();
-        this.renderGroups();
-        this.updateConnectionStatus();
+        
+        // Check if user is authenticated
+        await this.checkAuth();
         
         // Update time every minute
         setInterval(() => this.updateTime(), 60000);
         
-        // Simulate friend activity updates
-        setInterval(() => this.simulateActivity(), 30000);
+        // Refresh data every 30 seconds if authenticated
+        setInterval(() => {
+            if (this.isAuthenticated) {
+                this.refreshData();
+            }
+        }, 30000);
+    }
+
+    // Authentication methods
+    async checkAuth() {
+        try {
+            const user = await apiClient.checkAuth();
+            if (user) {
+                this.currentUser = user;
+                this.isAuthenticated = true;
+                this.currentStatusMessage = user.statusMessage || "Ready to play!";
+                await this.loadFriends();
+                await this.loadGroups();
+                this.showAuthenticatedUI();
+            } else {
+                this.showUnauthenticatedUI();
+            }
+        } catch (error) {
+            console.error('Authentication check failed:', error);
+            this.showUnauthenticatedUI();
+        }
+    }
+
+    showAuthenticatedUI() {
+        this.renderFriendsList();
+        this.renderGroups();
+        this.updateConnectionStatus();
+        
+        // Update user info if available
+        if (this.currentUser) {
+            document.getElementById('currentStatusMessage').textContent = this.currentUser.statusMessage || "Ready to play!";
+        }
+    }
+
+    showUnauthenticatedUI() {
+        // Show login message
+        const friendsList = document.getElementById('friendsList');
+        friendsList.innerHTML = `
+            <div style="text-align: center; color: #a0aec0; padding: 40px 20px;">
+                <i class="fas fa-user-lock" style="font-size: 32px; margin-bottom: 10px; opacity: 0.5;"></i>
+                <p>Please log in to access your friends list</p>
+                <button onclick="window.location.href='/api/login'" style="margin-top: 15px; background: #667eea; color: white; border: none; padding: 10px 20px; border-radius: 20px; cursor: pointer;">
+                    Log In
+                </button>
+            </div>
+        `;
+        
+        // Clear other sections
+        document.getElementById('groupsList').innerHTML = '';
+        document.querySelector('.no-selection').style.display = 'block';
+        document.getElementById('friendProfile').style.display = 'none';
+    }
+
+    // Data loading methods
+    async loadFriends() {
+        try {
+            this.friends = await apiClient.get('/api/friends') || [];
+            this.renderFriendsList();
+        } catch (error) {
+            console.error('Failed to load friends:', error);
+            this.friends = [];
+        }
+    }
+
+    async loadGroups() {
+        try {
+            this.groups = await apiClient.get('/api/groups') || [];
+            this.renderGroups();
+        } catch (error) {
+            console.error('Failed to load groups:', error);
+            this.groups = [];
+        }
+    }
+
+    async refreshData() {
+        if (this.isAuthenticated) {
+            await this.loadFriends();
+            await this.loadGroups();
+        }
     }
 
     setupEventListeners() {
@@ -398,35 +482,41 @@ class Enhanced3DSFriends {
         }
     }
 
-    sendFriendRequest() {
+    async sendFriendRequest() {
         const friendCode = document.getElementById('friendCodeInput').value.trim();
-        const message = document.getElementById('friendRequestMessage').value.trim();
         
         if (!friendCode) {
             alert('Please enter a friend code');
             return;
         }
 
-        // Simulate adding a new friend
-        const newFriend = {
-            id: Date.now(),
-            name: `Friend_${Math.floor(Math.random() * 1000)}`,
-            status: "Just added!",
-            online: Math.random() > 0.5,
-            avatar: String.fromCharCode(65 + Math.floor(Math.random() * 26)),
-            friendCode: friendCode,
-            currentGame: null,
-            lastSeen: new Date(),
-            games: [],
-            messages: message ? [{text: message, sent: true, time: 'Just now'}] : [],
-            activity: [{action: 'Became friends', time: 'Just now'}]
-        };
+        if (friendCode.length !== 12) {
+            alert('Friend code must be exactly 12 digits');
+            return;
+        }
 
-        this.friends.push(newFriend);
-        this.renderFriendsList();
-        this.hideModal('addFriendModal');
-        
-        alert('Friend request sent!');
+        try {
+            const response = await fetch('/api/friends/add', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ friendCode }),
+            });
+
+            const result = await response.json();
+            
+            if (result.success) {
+                await this.loadFriends();
+                this.hideModal('addFriendModal');
+                alert(result.message);
+            } else {
+                alert(result.message);
+            }
+        } catch (error) {
+            console.error('Error adding friend:', error);
+            alert('Failed to add friend. Please try again.');
+        }
     }
 
     saveStatus() {
